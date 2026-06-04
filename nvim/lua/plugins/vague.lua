@@ -1,27 +1,27 @@
 return {
   "vague-theme/vague.nvim",
   lazy = false,
-  priority = 1000,
+  priority = 999,
   config = function()
-    require("vague").setup({
-      bold=true,
-      italic=true,
-      plugins={
+    require("vague").setup {
+      bold = true,
+      italic = true,
+      plugins = {
         cmp = {
           match = "bold",
-          match_fuzzy = "bold"
+          match_fuzzy = "bold",
         },
         lsp = {
           diagnostic_error = "bold",
           diagnostic_hint = "none",
           diagnostic_warn = "bold",
-        }
+        },
       },
 
-      on_highlights = function (highights, colors) end,
+      on_highlights = function(highights, colors) end,
 
       colors = {
-        bg = "#0F0F0F",
+        bg = "#111112",
         inactiveBg = "#1c1c24",
         fg = "#cdcdcd",
         floatBorder = "#878787",
@@ -44,8 +44,8 @@ return {
         search = "#405065",
         plus = "#7fa563",
         delta = "#f3be7c",
-      }
-    })
-    vim.cmd("colorscheme vague")
-  end
+      },
+    }
+    -- vim.cmd "colorscheme vague"
+  end,
 }

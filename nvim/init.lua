@@ -2,6 +2,10 @@
 -- This file doesn't necessarily need to be touched, BE CAUTIOUS editing this file and proceed at your own risk.
 local lazypath = vim.env.LAZY or vim.fn.stdpath "data" .. "/lazy/lazy.nvim"
 
+vim.cmd([[set noswapfile]])
+vim.opt.winborder="rounded"
+vim.opt.tabstop = 2
+
 if not (vim.env.LAZY or (vim.uv or vim.loop).fs_stat(lazypath)) then
   -- stylua: ignore
   local result = vim.fn.system({ "git", "clone", "--filter=blob:none", "https://github.com/folke/lazy.nvim.git", "--branch=stable", lazypath })
@@ -15,6 +19,8 @@ end
 
 vim.opt.rtp:prepend(lazypath)
 vim.opt.clipboard = "unnamedplus"
+vim.opt.foldmethod = "expr"
+vim.opt.foldenable = true
 
 -- validate that lazy is available
 if not pcall(require, "lazy") then

@@ -10,8 +10,7 @@ include current-theme.conf
 #: kitty has very powerful font management. You can configure
 #: individual font faces and even specify special fonts for particular
 #: characters.
-
-# font_family      monospace
+# font_family     "Iosevka Nerd Font" 
 # bold_font        auto
 # italic_font      auto
 # bold_italic_font auto
@@ -70,7 +69,7 @@ font_size 16
 
 #:     narrow_symbols codepoints [optionally the number of cells]
 
-# disable_ligatures never
+disable_ligatures never
 
 #: Choose how you want to handle multi-character ligatures. The
 #: default is to always render them. You can tell kitty to not render
@@ -1258,7 +1257,7 @@ confirm_os_window_close 0
 
 #: Tab bar {{{
 
-# tab_bar_edge bottom
+tab_bar_edge top 
 
 #: The edge to show the tab bar on, top or bottom.
 
@@ -1273,7 +1272,8 @@ confirm_os_window_close 0
 #: The second number is the margin between the tab bar and the
 #: contents of the current tab.
 
-# tab_bar_style fade
+tab_bar_style separator 
+tab_separator " | "
 
 #: The tab bar style, can be one of:
 
@@ -1359,13 +1359,30 @@ confirm_os_window_close 0
 #: leading or trailing spaces, surround the text with quotes. See
 #: tab_title_template for how this is rendered.
 
-# tab_title_max_length 0
+tab_title_max_length 10
 
 #: The maximum number of cells that can be used to render the text in
 #: a tab. A value of zero means that no limit is applied.
+tab_title_template          "{index}: {tab.active_wd.name}"
+active_tab_title_template   "{index}: {tab.active_wd.name} ({title})"
 
-# tab_title_template "{fmt.fg.red}{bell_symbol}{activity_symbol}{fmt.fg.tab}{tab.last_focused_progress_percent}{title}"
+# --- Monochrome Color Palette ---
 
+# Active Tab: Bright White text on a Dark Grey background
+active_tab_foreground   #FFFFFF
+active_tab_background   #444444
+active_tab_font_style   bold
+
+# Inactive Tab: Dimmed Grey text on a Black background
+inactive_tab_foreground #888888
+inactive_tab_background #111111
+inactive_tab_font_style normal
+
+# The background of the entire bar area
+tab_bar_background      #000000
+
+# Margin/Padding (makes it look less cramped)
+tab_bar_margin_height 2.0 2.0
 #: A template to render the tab title. The default just renders the
 #: title with optional symbols for bell and activity. If you wish to
 #: include the tab-index as well, use something like: {index}:{title}.
@@ -1783,7 +1800,7 @@ confirm_os_window_close 0
 #: socket-only. Changing this option by reloading the config is not
 #: supported.
 
-# env
+env TERM=screen-256color
 
 #: Specify the environment variables to be set in all child processes.
 #: Using the name with an equal sign (e.g. env VAR=) will set it to
@@ -2094,7 +2111,7 @@ confirm_os_window_close 0
 #: use the background color of the currently active window and finally
 #: you can use an arbitrary color, such as #12af59 or red.
 
-macos_option_as_alt yes
+macos_option_as_alt both
 
 #: Use the Option key as an Alt key on macOS. With this set to no,
 #: kitty will use the macOS native Option+Key to enter Unicode
@@ -2960,7 +2977,7 @@ map cmd+q quit
 
 
 # BEGIN_KITTY_FONTS
-font_family      family="Noto Sans Mono"
+font_family      family='JetBrainsMonoNL Nerd Font Mono' postscript_name=JetBrainsMonoNLNFM-Regular
 bold_font        auto
 italic_font      auto
 bold_italic_font auto

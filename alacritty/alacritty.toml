@@ -8,19 +8,6 @@ size = 16
 family = "FiraCode Nerd Font"
 style = "Regular"
 
-[window]
-opacity = 1.0
-decorations = "none"
-dynamic_padding = true
-option_as_alt = "Both"
-
-[window.padding]
-x = 0
-y = 0
-
-#[general]
-#import = ["themes/bloodmoon.toml"]
-
 [[keyboard.bindings]]
 action = "ResetFontSize"
 key = "Key0"
@@ -61,43 +48,62 @@ action = "Copy"
 key = "C"
 mods = "Command"
 
-
 [[keyboard.bindings]]
-action = "ResetFontSize"
-key = "Key0"
+action = "Copy"
+key = "C"
 mods = "Command"
 
 [[keyboard.bindings]]
-action = "IncreaseFontSize"
-key = "Equals"
+action = "Hide"
+key = "H"
 mods = "Command"
 
 [[keyboard.bindings]]
-action = "IncreaseFontSize"
-key = "Plus"
+action = "Quit"
+key = "Q"
 mods = "Command"
 
 [[keyboard.bindings]]
-action = "IncreaseFontSize"
-key = "NumpadAdd"
+action = "Quit"
+key = "W"
 mods = "Command"
 
 [[keyboard.bindings]]
-action = "DecreaseFontSize"
-key = "Minus"
+action = "SpawnNewInstance"
+key = "N"
 mods = "Command"
 
 [[keyboard.bindings]]
-action = "DecreaseFontSize"
-key = "NumpadSubtract"
+action = "None"
+key = "F"
+mods = "Command|Control"
+
+[[keyboard.bindings]]
+action = "None"
+key = "F"
+mode = "~Search"
 mods = "Command"
 
 [[keyboard.bindings]]
-action = "Paste"
-key = "V"
+action = "None"
+key = "A"
 mods = "Command"
 
 [[keyboard.bindings]]
-action = "CreateNewTab"
-key = "T"
+action = "None"
+key = "B"
+mode = "~Search"
 mods = "Command"
+
+[window]
+opacity = 1.0
+decorations = "none"
+dynamic_padding = true
+option_as_alt = "Both"
+
+[window.padding]
+x = 0
+y = 0
+
+[general]
+import = ["themes/bloodmoon.toml"]
