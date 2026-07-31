@@ -48,7 +48,14 @@ command -v direnv >/dev/null && eval "$(direnv hook zsh)"
 # Takes ^R only. --disable-up-arrow leaves Up/Down to
 # zsh-history-substring-search, bound further down, which is the behaviour
 # carried over from ~/.zshrc:140-141.
-command -v atuin >/dev/null && eval "$(atuin init zsh --disable-up-arrow)"
+if command -v atuin >/dev/null; then
+  eval "$(atuin init zsh --disable-up-arrow)"
+  # atuin also binds '?' to its natural-language AI mode, which fires when the
+  # line is empty. That needs an atuin account and silently reinterprets a very
+  # ordinary key, so '?' goes back to inserting a question mark. (Mid-line '?'
+  # already self-inserted; this only changes the empty-buffer case.)
+  bindkey '?' self-insert
+fi
 
 # ─── nvm (lazy) ─────────────────────────────────────────────────────────
 # Sourcing nvm.sh eagerly costs ~600ms. These stubs replace themselves on
