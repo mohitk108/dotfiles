@@ -1,0 +1,44 @@
+# ─── credentials — never commit ─────────────────────────────────────────
+# gcloud stores live OAuth material here: application_default_credentials.json
+# holds a refresh token (1//0…) for the aibound projects, and access_tokens.db
+# / credentials.db hold bearer + refresh tokens. This whole tree is machine
+# state, not config.
+# Excluding the directory outright: git cannot re-include a path inside an
+# excluded directory, so listing individual files below it would be misleading.
+# If you ever want gcloud/configurations/ tracked, un-exclude the directory and
+# list the credential files individually instead.
+gcloud/
+
+# GitHub Copilot: auth.db and apps.json both hold live OAuth tokens
+# (apps.json has oauth_token = ghu_…), and intellij/mcp.json has a TOKEN field.
+# Exclude everything, then re-admit only the files that are genuinely config.
+# NB `github-copilot/*` (not `github-copilot/`) is required — git cannot
+# re-include a path inside a directory that was itself excluded.
+github-copilot/*
+!github-copilot/versions.json
+!github-copilot/intellij/
+github-copilot/intellij/*
+!github-copilot/intellij/*.md
+
+# ─── tmux plugins are TPM-managed, not config ───────────────────────────
+# These were tracked as gitlinks (mode 160000) with no .gitmodules file, so a
+# fresh clone produced empty, non-functional plugin directories. Every plugin is
+# declared in tmux.conf, so `prefix + I` reproduces the whole tree — that is the
+# reproducible source of truth, not a recorded commit hash with no remote.
+tmux/plugins/
+
+# ─── machine state / caches, not config ─────────────────────────────────
+configstore/
+raycast/
+qBittorrent/*.log
+**/.DS_Store
+.DS_Store
+
+# ─── zsh (see zsh/.gitignore for the details) ───────────────────────────
+zsh/.zshrc.secrets
+zsh/.zshrc.local
+zsh/.zcompdump*
+zsh/attic/
+
+# ─── local Claude settings ──────────────────────────────────────────────
+**/.claude/settings.local.json

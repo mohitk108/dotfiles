@@ -1,0 +1,5 @@
+.zshrc.secrets
+.zshrc.local
+.zcompdump*
+.zsh_history
+attic/

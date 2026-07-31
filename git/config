@@ -1,0 +1,78 @@
+# Global git config. Moved here from ~/.gitconfig on 2026-07-31 so it lives in
+# the tracked ~/.config repo and syncs across machines. Git reads this path
+# (XDG) as the global config — but ONLY if ~/.gitconfig does not exist, since
+# that one takes precedence. ~/.gitconfig was removed for that reason.
+
+[user]
+	name = mohit@aibound
+	email = mohit@aibound.com
+
+[push]
+	autoSetupRemote = true
+
+# ─── diffs through delta ────────────────────────────────────────────────
+[core]
+	pager = delta
+
+[interactive]
+	diffFilter = delta --color-only
+
+[delta]
+	navigate = true          # n / N jump between files within a diff
+	line-numbers = true
+	hyperlinks = false
+	# side-by-side is off: at your 16pt font it halves the usable width.
+	# Turn on per-invocation with `git -c delta.side-by-side=true diff`.
+	side-by-side = false
+
+[merge]
+	# zdiff3 shows the common ancestor in conflict markers, which makes
+	# rebase conflicts across 27 repos far easier to reason about.
+	conflictstyle = zdiff3
+
+[diff]
+	algorithm = histogram    # materially better hunks on refactors
+	colorMoved = default     # moved lines shown distinctly from add/delete
+	mnemonicPrefix = true    # i/w/c prefixes instead of a/b
+
+[rerere]
+	# Remembers how you resolved a conflict and replays it. The single
+	# highest-value setting here given how much you rebase.
+	enabled = true
+	autoUpdate = true
+
+[fetch]
+	prune = true             # dead remote branches disappear on fetch
+	pruneTags = true
+
+[branch]
+	sort = -committerdate    # `gb` lists most-recently-touched first
+
+[tag]
+	sort = -version:refname
+
+[log]
+	date = iso
+
+[rebase]
+	autoStash = true         # no more "cannot rebase: unstaged changes"
+	autosquash = true
+	updateRefs = true
+
+[pull]
+	ff = only                # never create a surprise merge commit
+
+[init]
+	defaultBranch = main
+
+[help]
+	autocorrect = prompt     # asks instead of guessing on a typo'd subcommand
+
+[column]
+	ui = auto
+
+[status]
+	showUntrackedFiles = all
+
+# ~/.config/git/ignore is picked up automatically as core.excludesFile via
+# XDG, so it needs no entry here.
