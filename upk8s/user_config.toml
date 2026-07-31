@@ -1,0 +1,12 @@
+[registry]
+host       = "us-central1-docker.pkg.dev"
+project_id = "aibound-poc"
+repository = "aib-docker-registry"
+
+[paths]
+workspace = "~/Work/aibound"
+
+[gitlab]
+assignee_id   = 32034565   # mohit155
+reviewer_id   = 27176240   # devansh21
+branch_prefix = "mohit"

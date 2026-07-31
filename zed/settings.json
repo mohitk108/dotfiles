@@ -1,0 +1,48 @@
+{
+  "project_panel": {
+    "dock": "left",
+  },
+  "outline_panel": {
+    "dock": "left",
+  },
+  "collaboration_panel": {
+    "dock": "left",
+  },
+  "agent": {
+    "dock": "right",
+    "favorite_models": [],
+    "model_parameters": [],
+  },
+  "git_panel": {
+    "dock": "left",
+  },
+
+  "vim_mode": true,
+  "base_keymap": "Atom",
+
+  "ui_font_size": 16,
+  "buffer_font_size": 15,
+
+  "ui_font_family": "FiraCode Nerd Font",
+  "buffer_font_family": "FiraCode Nerd Font",
+
+  "theme": {
+    "mode": "system",
+    "light": "One Light",
+    "dark": "Kanagawa Dragon",
+  },
+
+  "semantic_indexing_enabled": true,
+
+  "languages": {
+    "JSON": {
+      "formatter": {
+        "external": {
+          "command": "prettier",
+          "arguments": ["--stdin-filepath", "{buffer_path}"],
+        },
+      },
+      "format_on_save": "on",
+    },
+  },
+}
