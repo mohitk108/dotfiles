@@ -40,10 +40,6 @@ fi
 # no extra aliases: `z <fragment>` and `zi` are the interface.
 eval "$(zoxide init zsh)"
 
-# ─── direnv ─────────────────────────────────────────────────────────────
-# Per-repo env on cd (.envrc): discovery's .env, GOFLAGS, .venv activation.
-command -v direnv >/dev/null && eval "$(direnv hook zsh)"
-
 # ─── atuin ──────────────────────────────────────────────────────────────
 # Takes ^R only. --disable-up-arrow leaves Up/Down to
 # zsh-history-substring-search, bound further down, which is the behaviour

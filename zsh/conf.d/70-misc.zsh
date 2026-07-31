@@ -29,22 +29,11 @@ mkcd() {
   mkdir -p "$1" && cd "$1"
 }
 
-# ─── yazi: file manager that leaves you in the directory you browsed to ──
-y() {
-  local tmp cwd
-  tmp="$(mktemp -t yazi-cwd.XXXXXX)"
-  yazi "$@" --cwd-file="$tmp"
-  if cwd="$(command cat -- "$tmp")" && [[ -n "$cwd" && "$cwd" != "$PWD" ]]; then
-    builtin cd -- "$cwd"
-  fi
-  rm -f -- "$tmp"
-}
-
 # ─── bat ────────────────────────────────────────────────────────────────
-alias cat='bat --paging=never'
-alias catp='command cat'          # the real cat, for piping into things
+# Used for the ^T fzf preview (see 30-tools.zsh) and nothing else. `cat` is
+# deliberately left alone — aliasing a core command was a behaviour change that
+# was never asked for.
 export BAT_THEME="Catppuccin Mocha"
-# `bat` falls back to its default theme if that one isn't installed.
 
 # ─── one-offs ───────────────────────────────────────────────────────────
 alias cmake="cmake -DCMAKE_EXPORT_COMPILE_COMMANDS=ON"

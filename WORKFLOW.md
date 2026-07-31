@@ -7,14 +7,21 @@ Reference for the zsh + tmux configuration in this repo, restructured 2026-07-31
 The shell config was a single 490-line `~/.zshrc` that lived outside this repo, so
 none of it reached the second machine. It is now split by topic under
 `~/.config/zsh/conf.d/`, loaded via `ZDOTDIR`, with credentials in a gitignored
-file. tmux gained session-per-repo switching, popups, and session persistence.
+file. tmux gained session-per-repo switching, a lazygit and scratch popup, and
+session persistence.
 
 Design was driven by measured usage, not preference: 8,612 lines of shell history
 showed 950 `git` invocations, ~490 `kubectl`, 359 `cd` across 27 repos, and
 40-character pod names retyped 3–6 times each.
 
+The first pass over-shot — it added 23 aliases, 13 functions, 19 bindings and 9
+tools. A second pass cut everything that measured usage did not support: see
+[Removed](#removed). What survives is either used, or protects you without needing
+to be used (secrets handling, session persistence, `rerere`).
+
 Two things are deliberately unchanged: the `PS1` prompt (byte-identical) and every
-pre-existing alias and keybinding except the two noted under [Removed](#removed).
+pre-existing alias and keybinding except those noted under
+[Removed](#removed).
 
 ---
 
@@ -31,15 +38,15 @@ file. Adding a numbered file is sufficient; the loader needs no edit.
 | `00-options.zsh` | `setopt`, history sizing, `PATH`, `$EDITOR` |
 | `10-prompt.zsh` | `PS1`, copied verbatim from the original |
 | `20-completion.zsh` | `compinit`, completion `zstyle`s |
-| `30-tools.zsh` | fzf, zoxide, direnv, atuin, nvm, zsh plugins |
+| `30-tools.zsh` | fzf, zoxide, atuin, nvm, zsh plugins |
 | `40-git.zsh` | git aliases, fzf branch pickers |
-| `50-kube.zsh` | kube aliases, fzf pod pickers, stern helpers |
+| `50-kube.zsh` | kube aliases, stern tail, job delete |
 | `60-aibound.zsh` | port-forwards, DB tunnels, service helpers |
-| `70-misc.zsh` | navigation, editors, klogz, yazi |
+| `70-misc.zsh` | navigation, editors, klogz |
 
 Load order inside `30-tools.zsh` is load-bearing:
 
-1. fzf, zoxide, direnv, atuin — each claims keybindings.
+1. fzf, zoxide, atuin — each claims keybindings.
 2. `zsh-autosuggestions`, then `zsh-history-substring-search`.
 3. Up/Down re-bound to history-substring-search, reclaiming them from atuin and fzf.
 4. `zsh-syntax-highlighting` **last** — it wraps the ZLE widgets the others install.
@@ -57,9 +64,9 @@ canonical path ambiguous. `ZDOTDIR` makes `~/.config/zsh` unambiguously the
 config root. `~/.zshrc` is retained as a 4-line shim because tools and docs
 source that path directly.
 
-**Credentials in `.zshrc.secrets`, not direnv.** A single gitignored file
-(`chmod 600`) matches how the variables are used — globally, not per-repo. direnv
-is installed and is the better home for repo-scoped values as they appear.
+**Credentials in a single `.zshrc.secrets`.** The variables are used globally, not
+per-repo, so one gitignored file (`chmod 600`) fits. direnv was tried and removed:
+with no `.envrc` anywhere it hooked every `cd` to do nothing.
 
 **Prompt untouched, cluster context in the tmux status bar.** Five kube contexts
 exist and one is prod, so which cluster is active must be visible. Putting that in
@@ -104,14 +111,12 @@ on start, including pane working directories.
 
 ```sh
 kl siem-jamf          # tail every matching pod at once, via stern
-klp                   # pick pods from a list, tail them, capture to ~/logs
-kex                   # pick a pod, exec into it (bash, falling back to sh)
-kdesc                 # pick a pod, describe it
 kjd                   # multi-select job delete, with confirmation
 ```
 
 `kl` takes a regex, so `kl siem-` covers every connector at once. Namespace
-defaults to the current one.
+defaults to the current one. For a single pod with capture to `~/logs`, your own
+`klogz klf` already does pod-picker → stream → capture.
 
 ### 3. Deep directories
 
@@ -139,8 +144,8 @@ Down still do prefix-substring search exactly as before.
 
 ### 6. Popups
 
-`prefix + g` lazygit · `prefix + k` k9s · `prefix + t` btop · `prefix + Enter`
-persistent scratch shell · `prefix + u` fzf any URL on screen.
+`prefix + g` lazygit over the current repo · `prefix + Enter` persistent scratch
+shell, for one-off commands that would otherwise cost a split.
 
 ---
 
@@ -151,9 +156,8 @@ persistent scratch shell · `prefix + u` fzf any URL on screen.
 | Key | Action |
 | --- | ------ |
 | `prefix f` / `F` / `X` | sessionizer · live sessions · kill session |
-| `prefix g` / `k` / `t` | lazygit · k9s · btop popup |
+| `prefix g` | lazygit popup over the current repo |
 | `prefix Enter` | persistent scratch shell popup |
-| `prefix u` | fzf URLs in the visible pane |
 | `prefix \|` / `-` | split vertical / horizontal, keeping cwd |
 | `M-H/J/K/L` | resize pane (repeatable) |
 | `M-,` | rename window |
@@ -181,8 +185,7 @@ Unchanged: `M-h/j/k/l` pane navigation, `M-1`–`M-9`, `` M-` ``, `M-t`, `M-w`,
 | Command | Purpose |
 | ------- | ------- |
 | `kl <regex>` | stern-tail all matching pods |
-| `klp` / `kex` / `kdesc` | pick pod → tail+capture / exec / describe |
-| `kjd` / `kpf` | pick jobs to delete / service to port-forward |
+| `kjd` | fzf multi-select job delete, with confirmation |
 | `kx` / `kn` | `kubectx` / `kubens` (both fzf with no args) |
 
 Contexts are now `poc`, `staging`, `prod`, `dev`, `aks-test`.
@@ -199,8 +202,9 @@ Unchanged: `kc`, `kcl`, `kgp`, `kj`, `pfwd`, the `*pfwd` forwards,
 
 ### Other
 
-`y` opens yazi and leaves you in the directory you browsed to. `cat` is bat
-(`catp` is the real `cat`; piping stays plain text). `tv` is television.
+`bat` backs the `Ctrl-T` preview; `cat` is deliberately left as the real `cat`.
+`sesh` and `tv` (television) are installed but unwired — run them directly if you
+want them.
 
 ---
 
@@ -243,10 +247,28 @@ be rotated in GitLab, then updated in `.zshrc.secrets`.
 
 | Removed | Replacement | Reason |
 | ------- | ----------- | ------ |
+Pre-existing things replaced:
+
+| Removed | Replacement | Reason |
+| ------- | ----------- | ------ |
 | `gda` | `gbd` | force-deleted every non-`main` branch with `-D`, no confirmation |
 | `proddb` alias | `stagingdb` | it never pointed at prod |
 | `rds` alias | `rds` function | `run_discovery.sh` no longer exists on this machine |
 | 145 commented lines | `~/.config/zsh/attic/` | superseded by the `klogz` binary |
+
+Additions from the first pass, cut on 2026-07-31 for lack of evidence:
+
+| Cut | Evidence |
+| --- | -------- |
+| `gum`, `direnv`, `yazi` (uninstalled) | gum wired into nothing; direnv had no `.envrc` to act on; yazi appeared once in 8,612 lines |
+| `y()`, `alias cat`, `catp` | followed the yazi removal; aliasing `cat` was an unrequested change to a core command |
+| `klp`, `kex`, `kdesc`, `kpf` | `klp` duplicated `klogz klf`; the rest were speculative |
+| `prefix k`/`t` popups, `prefix u` + `tmux-fzf-url` | k9s 5, btop 1 invocations ever; `prefix t` is tmux's clock again |
+| `tmux-cpu`, `tmux-battery` | `status-right` was empty by choice; only the kube-context indicator earns the space |
+
+Uninstalling those three also let Homebrew autoremove its `bash` 5.x, so
+`#!/usr/bin/env bash` scripts now run under macOS bash 3.2. Both scripts in
+`tmux/scripts/` were checked against it.
 
 ---
 
@@ -259,6 +281,10 @@ be rotated in GitLab, then updated in `.zshrc.secrets`.
 - `~/.config/zsh/attic/` is gitignored, so pre-restructure backups do not sync.
 - nvim has no tmux integration, so `vim-tmux-navigator` was not added; pane
   navigation inside nvim splits still differs from tmux panes.
+- `sesh` and `television` are installed but wired into nothing; the sessionizer
+  uses a plain script instead. Uninstall them if they stay unused.
+- Scripts in `tmux/scripts/` must stay bash 3.2-compatible — Homebrew's bash was
+  autoremoved, so no bash 4+ features (associative arrays, `mapfile`).
 
 ---
 

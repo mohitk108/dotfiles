@@ -54,43 +54,12 @@ kl() {
   stern -n "$(_k_ns)" "$pattern" "$@"
 }
 
-# ─── klp: pick pods, then tail them through klogz so it lands in ~/logs ──
-klp() {
-  local ns="${1:-$(_k_ns)}" pods
-  pods=$(_k_pick "$ns" --multi)
-  [[ -z "$pods" ]] && return 0
-
-  # stern matches on a regex, so several picked pods become one alternation.
-  local pattern
-  pattern=$(print -r -- "$pods" | paste -sd'|' -)
-  local label
-  label=$(print -r -- "$pods" | head -1 | cut -d'-' -f1-2)
-
-  print -r -- "Tailing: $pattern"
-  klogz follow "$label" stern -n "$ns" "$pattern"
-}
-
-# ─── kex: pick a pod, exec into it ──────────────────────────────────────
-kex() {
-  local ns="${1:-$(_k_ns)}" pod
-  pod=$(_k_pick "$ns")
-  [[ -z "$pod" ]] && return 0
-  print -r -- "exec → $pod"
-  # Distroless/alpine images often lack bash; fall back to sh.
-  kubectl exec -it -n "$ns" "$pod" -- bash 2>/dev/null \
-    || kubectl exec -it -n "$ns" "$pod" -- sh
-}
-
-# ─── kdesc: pick a pod, describe it ─────────────────────────────────────
-kdesc() {
-  local ns="${1:-$(_k_ns)}" pod
-  pod=$(_k_pick "$ns")
-  [[ -z "$pod" ]] && return 0
-  kubectl describe pod -n "$ns" "$pod"
-}
+# Dropped on 2026-07-31: klp (your own `klogz klf` already does pod-picker ->
+# stream -> capture), plus kex / kdesc / kpf, which were speculative. `kl` and
+# `kjd` below are the two that map to measured usage.
 
 # ─── kjd: multi-select job delete ───────────────────────────────────────
-# Replaces 25 hand-typed `kc delete job <long-name>` calls.
+# Replaces 33 hand-typed `kc delete job <long-name>` calls.
 kjd() {
   local ns="${1:-$(_k_ns)}" jobs
   jobs=$(_k_pick "$ns" --multi jobs)
@@ -103,16 +72,4 @@ kjd() {
   [[ "$confirm" =~ ^[Yy]$ ]] || { print -r -- "Aborted."; return 1 }
 
   print -r -- "$jobs" | xargs -r kubectl delete job -n "$ns"
-}
-
-# ─── kpf: pick a service, port-forward it ───────────────────────────────
-# For one-off forwards; the fixed AIBound set lives in 60-aibound.zsh.
-kpf() {
-  local ns="${1:-$(_k_ns)}" svc port
-  svc=$(kubectl get svc -n "$ns" 2>/dev/null \
-    | fzf --header-lines=1 --prompt="svc ($ns) > " | awk '{print $1}')
-  [[ -z "$svc" ]] && return 0
-  read "port?local port: "
-  [[ -z "$port" ]] && return 0
-  kubectl port-forward -n "$ns" "svc/$svc" "$port:80"
 }
