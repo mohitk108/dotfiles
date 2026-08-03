@@ -1,5 +1,19 @@
 [env]
-TERM = "screen-256color"
+# "alacritty" (not screen-256color, which is a GNU screen/tmux terminfo and caps
+# colours at 256 with no undercurl). This entry carries Smulx, so undercurl works
+# outside tmux; Alacritty also exports COLORTERM=truecolor, which is what nvim and
+# friends actually check for 24-bit colour.
+#
+# macOS ships ncurses 6.0 (2015), whose terminfo database predates this entry, so
+# it was compiled into ~/.terminfo from Homebrew's ncurses 6.6 with `tic`. That
+# directory is outside this repo — on a new machine, re-run:
+#   infocmp -1x -A /opt/homebrew/opt/ncurses/share/terminfo alacritty > al.info
+#   tic -x -o ~/.terminfo al.info
+#
+# Caveat: TERM propagates over ssh. Remote hosts without this entry will report an
+# unknown terminal; prefix with TERM=xterm-256color for those, or ship the entry
+# across once with `infocmp -x | ssh host 'tic -x -'`.
+TERM = "alacritty"
 
 [font]
 size = 16
@@ -58,11 +72,16 @@ action = "Quit"
 key = "Q"
 mods = "Command"
 
-# Alacritty has no CloseTab action, and upstream binds Cmd+W to Quit — which
-# closes every tab at once. Unbound so a stray press can't do that; use Cmd+Q to
-# quit deliberately, or exit / Ctrl-D to close a single tab.
+# Cmd+W closes the current tab. Alacritty has no CloseTab action in any version
+# (checked 0.16.1's action list and the upstream changelog through 0.18.0-dev),
+# and upstream binds Cmd+W to Quit, which closes *every* tab at once. A tab exits
+# when its shell does, so send EOF (Ctrl-D) instead — that closes just this tab,
+# and the window too when it's the last one. Requires `unsetopt ignoreeof`, which
+# is the zsh default and what zsh/conf.d/00-options.zsh leaves in place.
+# Caveat: this sends a literal Ctrl-D, so it only closes the tab at an idle
+# prompt. With a program in the foreground it goes to that program instead.
 [[keyboard.bindings]]
-action = "None"
+chars = "\u0004" # EOT (Ctrl-D)
 key = "W"
 mods = "Command"
 
