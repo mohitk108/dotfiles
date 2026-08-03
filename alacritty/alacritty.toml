@@ -49,11 +49,6 @@ key = "C"
 mods = "Command"
 
 [[keyboard.bindings]]
-action = "Copy"
-key = "C"
-mods = "Command"
-
-[[keyboard.bindings]]
 action = "Hide"
 key = "H"
 mods = "Command"
@@ -63,13 +58,19 @@ action = "Quit"
 key = "Q"
 mods = "Command"
 
+# Alacritty has no CloseTab action, and upstream binds Cmd+W to Quit — which
+# closes every tab at once. Unbound so a stray press can't do that; use Cmd+Q to
+# quit deliberately, or exit / Ctrl-D to close a single tab.
 [[keyboard.bindings]]
-action = "Quit"
+action = "None"
 key = "W"
 mods = "Command"
 
+# CreateNewWindow, not SpawnNewInstance: SpawnNewInstance launches a separate
+# process, and macOS cannot merge windows from different processes into one tab
+# bar, so it would defeat tabbing.
 [[keyboard.bindings]]
-action = "SpawnNewInstance"
+action = "CreateNewWindow"
 key = "N"
 mods = "Command"
 
@@ -97,13 +98,27 @@ mods = "Command"
 
 [window]
 opacity = 1.0
-decorations = "none"
+# "Buttonless" (macOS): title bar with a transparent background and no traffic
+# lights. The title bar has to exist for two reasons — macOS draws the rounded
+# corner mask and drop shadow as part of the window frame, and native tabs have
+# nowhere to render without it. "none" gives a bare square window with no tabs.
+# Swap to "Transparent" if you want the traffic lights back.
+decorations = "Buttonless"
 dynamic_padding = true
 option_as_alt = "Both"
 
 [window.padding]
-x = 0
-y = 0
+# A little breathing room so glyphs don't clip into the rounded corners.
+x = 8
+y = 4
 
 [general]
-import = ["themes/bloodmoon.toml"]
+# Deliberately no theme import: Alacritty's built-in default palette is the one
+# in use and the one we want.
+#
+# History worth knowing — this previously read `import = ["themes/bloodmoon.toml"]`,
+# a path that never existed (the real file was themes/themes/blood_moon.toml, via
+# a broken gitlink submodule). Alacritty skips missing imports silently, so the
+# theme never loaded and the defaults have been in effect the whole time.
+# blood_moon.toml is vendored alongside this file; uncomment to actually use it.
+# import = ["blood_moon.toml"]
