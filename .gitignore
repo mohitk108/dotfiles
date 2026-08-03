@@ -27,12 +27,38 @@ github-copilot/intellij/*
 # reproducible source of truth, not a recorded commit hash with no remote.
 tmux/plugins/
 
+# ─── alacritty themes are upstream, not config ──────────────────────────
+# This was tracked as a gitlink (mode 160000) with no .gitmodules file — the
+# same bug as tmux/plugins/ above, so a fresh clone produced an empty, useless
+# directory. On disk it is a full 53MB clone (38MB pack + 13MB of images) of
+# 157 themes to use exactly one. The one theme in use is vendored as
+# alacritty/blood_moon.toml instead, so alacritty.toml needs nothing fetched.
+alacritty/themes/
+
 # ─── machine state / caches, not config ─────────────────────────────────
 configstore/
 raycast/
 qBittorrent/*.log
 **/.DS_Store
 .DS_Store
+
+# zed's LMDB prompt store: data.mdb is binary state, lock.mdb is a runtime
+# lock. zed/settings.json, the actual config, stays tracked.
+zed/prompts/
+
+# fish's generated universal-variable store, rewritten by the shell itself.
+fish/fish_variables
+
+# qBittorrent runtime data (window geometry, session state).
+# qBittorrent.ini is real config and stays tracked.
+qBittorrent/qBittorrent-data.ini
+
+# envman: marked "Generated for envman. Do not edit." ENV.env and alias.env
+# are empty; PATH.env held one line adding ~/.local/bin, which
+# zsh/conf.d/00-options.zsh:8 already does via the `path` array (and
+# zsh/.zshrc:28 documents as superseded). load.sh and function.sh stay
+# tracked so the sourcing line in zsh/conf.d/30-tools.zsh:86 still resolves.
+envman/*.env
 
 # ─── zsh (see zsh/.gitignore for the details) ───────────────────────────
 zsh/.zshrc.secrets
