@@ -11,6 +11,6 @@ return {
     },
     fold = {
       enable = true,
-    }
+    },
   },
 }

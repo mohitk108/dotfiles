@@ -1,34 +1,48 @@
-# AstroNvim Template
+# Neovim config
 
-**NOTE:** This is for AstroNvim v5+
+An [AstroNvim](https://github.com/AstroNvim/AstroNvim) v5 configuration, tracked as
+part of the `~/.config` dotfiles repo. There is nothing to clone or install
+separately — the repo already puts this at `~/.config/nvim`; `nvim` bootstraps
+`lazy.nvim` on first launch and installs everything pinned in `lazy-lock.json`.
 
-A template for getting started with [AstroNvim](https://github.com/AstroNvim/AstroNvim)
+## Layout
 
-## 🛠️ Installation
+`init.lua` bootstraps `lazy.nvim` and nothing else. It calls `lazy_setup.lua` (the
+AstroNvim spec and lazy options), which imports `lua/plugins/`, and finally
+`polish.lua`, which runs last and holds plain `vim.opt` settings that don't belong
+to any plugin.
 
-#### Make a backup of your current nvim and shared folder
+| File | Contents |
+| ---- | -------- |
+| `lua/lazy_setup.lua` | AstroNvim v5 spec, leader keys, disabled rtp plugins |
+| `lua/polish.lua` | Loose options: soft wrap, system clipboard, no swapfile, `tabstop`, rounded window borders |
+| `lua/plugins/astroui.lua` | Colorscheme choice and LSP-loading icons |
+| `lua/plugins/astrolsp.lua` | Format-on-save, codelens, LSP mappings and handlers |
+| `lua/plugins/vague.lua` | The active theme, with a hand-tuned palette |
+| `lua/plugins/treesitter.lua` | Parsers (`lua`, `vim`) and treesitter folding |
+| `lua/plugins/copilot-chat.lua` | CopilotChat in a float; `<Leader>cc` / `ce` / `cf` |
+| `lua/plugins/dadbod.lua` | SQL UI; `<Leader>D` toggles, reads `$POC_DB` |
 
-```shell
-mv ~/.config/nvim ~/.config/nvim.bak
-mv ~/.local/share/nvim ~/.local/share/nvim.bak
-mv ~/.local/state/nvim ~/.local/state/nvim.bak
-mv ~/.cache/nvim ~/.cache/nvim.bak
-```
+The colorscheme is declared only in `astroui.lua`. `vague.lua` configures the theme
+but must not apply it, or the two disagree about which theme wins.
 
-#### Create a new user repository from this template
+Everything else is AstroNvim defaults. There is deliberately no `astrocore.lua`,
+`mason.lua`, or `none-ls.lua` override — those were template placeholders fenced off
+by `if true then return {} end`, so they never ran, and the defaults they would have
+restated already work. Mason installs language servers through AstroNvim's own
+integration, so `:Mason` is populated without a `mason-tool-installer` spec. Adding
+astrocommunity back is two lines: a `lua/community.lua` returning the packs, and
+`{ import = "community" }` in `lazy_setup.lua`.
 
-Press the "Use this template" button above to create a new repository to store your user configuration.
+## Lua tooling
 
-You can also just clone this repository directly if you do not want to track your user configuration in GitHub.
+`.stylua.toml` (formatting), `selene.toml` with `neovim.yml` (linting against the
+neovim standard library), and `.luarc.json` / `.neoconf.json` (lua_ls, with its own
+formatter turned off in favour of stylua). `stylua`, `selene`, and
+`lua-language-server` are installed through Mason.
 
-#### Clone the repository
+## Conventions
 
-```shell
-git clone https://github.com/<your_user>/<your_repository> ~/.config/nvim
-```
-
-#### Start Neovim
-
-```shell
-nvim
-```
+Leader is `<Space>`, local leader is `,`. Plugin versions are pinned in
+`lazy-lock.json` — commit it after `:Lazy update` or `:Lazy clean` so both machines
+resolve to the same tree.

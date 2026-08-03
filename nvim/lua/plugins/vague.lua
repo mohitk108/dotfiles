@@ -18,8 +18,6 @@ return {
         },
       },
 
-      on_highlights = function(highights, colors) end,
-
       colors = {
         bg = "#111112",
         inactiveBg = "#1c1c24",
@@ -46,6 +44,5 @@ return {
         delta = "#f3be7c",
       },
     }
-    -- vim.cmd "colorscheme vague"
   end,
 }
