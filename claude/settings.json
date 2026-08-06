@@ -23,6 +23,10 @@
       }
     }
   },
+  "statusLine": {
+    "type": "command",
+    "command": "/Users/gynnko/.config/claude/statusline.sh"
+  },
   "skipDangerousModePermissionPrompt": true,
   "theme": "custom:gruvbox:gruvbox-dark"
 }

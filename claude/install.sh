@@ -56,5 +56,17 @@ for name in CLAUDE.md commands settings.json; do
   echo "  linked  $name"
 done
 
+# statusLine.command is an absolute path on purpose: it is executed through a
+# shell, but relying on ~ expansion would fail silently (a blank status line with
+# no error). Absolute means a wrong path is at least detectable — here.
+sl=$(sed -n 's/.*"command": "\(.*statusline\.sh\)".*/\1/p' "$REPO/settings.json" 2>/dev/null | head -1)
+if [[ -n "$sl" && ! -x "$sl" ]]; then
+  echo
+  echo "  WARN  statusLine points at $sl, which is not executable here." >&2
+  echo "        This machine's \$HOME differs. Fix with:" >&2
+  echo "        sed -i '' \"s|$sl|\$HOME/.config/claude/statusline.sh|\" $REPO/settings.json" >&2
+  echo "        chmod +x \$HOME/.config/claude/statusline.sh" >&2
+fi
+
 echo
 echo "Verify with:  claude -p 'name one slash command you can see'"

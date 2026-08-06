@@ -7,8 +7,15 @@ Add a database migration for: $ARGUMENTS
 Repo: `~/Work/aibound/database-schema`. Work only there unless I say otherwise.
 
 1. Branch first — never write a migration on `main`.
-2. Find the highest existing number: `ls migrations/*.up.sql | sed 's/.*\/0*\([0-9]*\)_.*/\1/' | sort -n | tail -1`. Use the next integer, zero-padded to 6 digits.
-3. Create **both** files: `migrations/<NNNNNN>_<snake_case_name>.up.sql` and the matching `.down.sql`. A migration without a working down is incomplete.
+2. Create the files with the tool the repo README documents — **do not hand-compute
+   the number**, `-seq` does it:
+
+   `migrate create -ext sql -dir migrations -seq <snake_case_name>`
+
+   (`golang-migrate`, installed at `~/go/bin/migrate`.) It writes both the
+   `.up.sql` and `.down.sql`. Name it after the change the way the README does:
+   `create_users_table`, `add_is_admin_to_users_table`.
+3. Fill in **both** files. A migration without a working down is incomplete.
 4. Content rules:
    - Wrap in `BEGIN;` / `COMMIT;`
    - **Plain DDL, no comments.** No `--` headers, no rationale blocks, no rollback notes. Match the existing files.
